@@ -1,0 +1,2073 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Traductor Policial · Árabe ↔ Español</title>
+
+<style>
+:root{
+  --bg:#0b1117;
+  --panel:#121a22;
+  --panel2:#18232d;
+  --line:#2b3946;
+  --text:#edf3f7;
+  --muted:#9eacb8;
+  --accent:#4fb3ff;
+  --ok:#48d597;
+  --danger:#ff6262;
+  --warning:#ffbf58;
+}
+
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  background:linear-gradient(135deg,#091016,#101b25);
+  color:var(--text);
+  font-family:Inter,Segoe UI,Arial,sans-serif;
+  min-height:100vh;
+}
+
+.app{
+  max-width:1200px;
+  margin:auto;
+  padding:20px;
+}
+
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  margin-bottom:18px;
+}
+
+h1{
+  font-size:25px;
+  margin:0 0 4px;
+}
+
+.subtitle{
+  color:var(--muted);
+  font-size:13px;
+}
+
+.badge{
+  padding:8px 12px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  color:var(--muted);
+  font-size:12px;
+}
+
+.tabs{
+  display:flex;
+  gap:8px;
+  margin-bottom:16px;
+}
+
+.tab{
+  border:1px solid var(--line);
+  background:var(--panel);
+  color:var(--muted);
+  padding:12px 16px;
+  border-radius:10px;
+  cursor:pointer;
+  font-weight:700;
+}
+
+.tab.active{
+  background:#173149;
+  color:#fff;
+  border-color:#2d79a9;
+}
+
+.panel{
+  display:none;
+  background:rgba(18,26,34,.94);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:18px;
+}
+
+.panel.active{
+  display:block;
+}
+
+.controls{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  align-items:center;
+  margin-bottom:15px;
+}
+
+button,
+select{
+  border:1px solid var(--line);
+  background:#1a2631;
+  color:var(--text);
+  border-radius:9px;
+  padding:10px 13px;
+  cursor:pointer;
+}
+
+button:hover{
+  filter:brightness(1.12);
+}
+
+button.primary{
+  background:#1c638d;
+  border-color:#2b86b8;
+}
+
+button.danger{
+  background:#682a31;
+  border-color:#a8424c;
+}
+
+button.ok{
+  background:#155b46;
+  border-color:#25876a;
+}
+
+button:disabled{
+  opacity:.45;
+  cursor:not-allowed;
+}
+
+.status{
+  display:flex;
+  gap:8px;
+  align-items:center;
+  color:var(--muted);
+  font-size:13px;
+  margin:8px 0 15px;
+}
+
+.dot{
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:#68737d;
+  flex:none;
+}
+
+.dot.live{
+  background:var(--ok);
+  box-shadow:0 0 12px var(--ok);
+}
+
+.dot.rec{
+  background:var(--danger);
+  box-shadow:0 0 12px var(--danger);
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+
+.card{
+  background:var(--panel2);
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:14px;
+}
+
+.card h2{
+  font-size:15px;
+  margin:0 0 9px;
+}
+
+textarea{
+  width:100%;
+  min-height:180px;
+  resize:vertical;
+  background:#0d151c;
+  color:var(--text);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:13px;
+  font-size:16px;
+  line-height:1.5;
+}
+
+.translation{
+  min-height:180px;
+  white-space:pre-wrap;
+  font-size:18px;
+  line-height:1.55;
+  padding:13px;
+  background:#0d151c;
+  border:1px solid var(--line);
+  border-radius:10px;
+}
+
+.small{
+  font-size:12px;
+  color:var(--muted);
+}
+
+.timer{
+  font-variant-numeric:tabular-nums;
+  color:var(--warning);
+  font-weight:700;
+}
+
+.history{
+  margin-top:15px;
+  max-height:300px;
+  overflow:auto;
+  border-top:1px solid var(--line);
+}
+
+.entry{
+  padding:12px 0;
+  border-bottom:1px solid var(--line);
+}
+
+.entry .ar{
+  font-size:16px;
+}
+
+.entry .es{
+  color:#a9d9ff;
+  margin-top:5px;
+}
+
+.entry time{
+  font-size:11px;
+  color:var(--muted);
+}
+
+.callbox{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:12px;
+}
+
+.call-transcript{
+  min-height:310px;
+  max-height:55vh;
+  overflow:auto;
+  background:#0d151c;
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:14px;
+  white-space:pre-wrap;
+  line-height:1.6;
+}
+
+.notice{
+  padding:11px 13px;
+  border-left:3px solid var(--warning);
+  background:#241d12;
+  color:#dbc49c;
+  border-radius:8px;
+  font-size:12px;
+  margin-bottom:14px;
+}
+
+.actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+
+audio{
+  width:100%;
+}
+
+.permission-box{
+  display:none;
+  margin-bottom:15px;
+  padding:12px 14px;
+  background:#182b39;
+  border:1px solid #2b6486;
+  border-radius:10px;
+  font-size:13px;
+}
+
+.permission-box.show{
+  display:block;
+}
+
+.permission-box strong{
+  color:#fff;
+}
+
+@media(max-width:800px){
+
+  .grid{
+    grid-template-columns:1fr;
+  }
+
+  header{
+    align-items:flex-start;
+    flex-direction:column;
+  }
+
+  .app{
+    padding:12px;
+  }
+
+  .controls{
+    flex-direction:column;
+    align-items:stretch;
+  }
+
+  button,
+  select{
+    width:100%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+  <div>
+    <h1>Traductor Policial · Árabe ↔ Español</h1>
+    <div class="subtitle">
+      Transcripción en tiempo real · traducción · síntesis de voz · grabación de sesión
+    </div>
+  </div>
+
+  <div class="badge">
+    Árabe estándar · código <b>ar</b>
+  </div>
+</header>
+
+<div id="permissionBox" class="permission-box">
+  <strong>🎙️ Micrófono:</strong>
+  pulsa «Iniciar conversación» para conceder el permiso.
+  Una vez concedido, la aplicación intentará reutilizarlo durante la sesión.
+</div>
+
+<div class="tabs">
+
+  <button class="tab active" data-tab="conversation">
+    1 · Conversación
+  </button>
+
+  <button class="tab" data-tab="call">
+    2 · Llamada
+  </button>
+
+</div>
+
+
+<!-- ========================================================= -->
+<!-- CONVERSACIÓN -->
+<!-- ========================================================= -->
+
+<section id="conversation" class="panel active">
+
+  <div class="notice">
+    Usa la grabación y monitorización únicamente cuando exista la habilitación
+    legal/procedimental correspondiente. La interfaz mantiene un indicador
+    visible de grabación.
+  </div>
+
+  <div class="controls">
+
+    <select id="direction">
+
+      <option value="ar-es">
+        Detenido: Árabe → Español
+      </option>
+
+      <option value="es-ar">
+        Policía: Español → Árabe
+      </option>
+
+    </select>
+
+    <button id="startConv" class="primary">
+      🎙️ Iniciar conversación
+    </button>
+
+    <button id="stopConv" class="danger" disabled>
+      ⏹ Detener
+    </button>
+
+    <button id="speakLast" disabled>
+      🔊 Repetir traducción
+    </button>
+
+    <button id="saveConv">
+      💾 Guardar sesión
+    </button>
+
+  </div>
+
+  <div class="status">
+
+    <span id="convDot" class="dot"></span>
+
+    <span id="convStatus">
+      Preparado
+    </span>
+
+    <span>·</span>
+
+    <span>
+      silencio:
+      <span id="silence" class="timer">
+        0.0 s
+      </span>
+    </span>
+
+  </div>
+
+  <div class="grid">
+
+    <div class="card">
+
+      <h2>
+        Transcripción en vivo
+      </h2>
+
+      <textarea
+        id="liveText"
+        readonly
+        placeholder="La voz detectada aparecerá aquí inmediatamente..."
+      ></textarea>
+
+    </div>
+
+    <div class="card">
+
+      <h2>
+        Traducción
+      </h2>
+
+      <div id="translation" class="translation">
+        La traducción aparecerá aquí después de 5 segundos consecutivos de silencio.
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="history" id="conversationHistory"></div>
+
+</section>
+
+
+<!-- ========================================================= -->
+<!-- LLAMADA -->
+<!-- ========================================================= -->
+
+<section id="call" class="panel">
+
+  <div class="notice">
+    Modo de registro de llamada: inicia la grabación de forma explícita.
+    El sistema conserva el audio de la sesión y va incorporando a texto
+    lo que reconozca como árabe.
+  </div>
+
+  <div class="controls">
+
+    <button id="startCall" class="primary">
+      🔴 Iniciar grabación
+    </button>
+
+    <button id="stopCall" class="danger" disabled>
+      ⏹ Finalizar
+    </button>
+
+    <button id="downloadAudio" disabled>
+      🎧 Guardar audio
+    </button>
+
+    <button id="downloadText" disabled>
+      📄 Guardar transcripción
+    </button>
+
+    <button id="clearCall">
+      🗑 Limpiar
+    </button>
+
+  </div>
+
+  <div class="status">
+
+    <span id="callDot" class="dot"></span>
+
+    <span id="callStatus">
+      Preparado
+    </span>
+
+  </div>
+
+  <div class="callbox">
+
+    <div class="card">
+
+      <h2>
+        Transcripción acumulada — Árabe
+      </h2>
+
+      <div id="callTranscript" class="call-transcript"></div>
+
+    </div>
+
+    <div class="card" id="audioCard" hidden>
+
+      <h2>
+        Audio de la sesión
+      </h2>
+
+      <audio id="audioPlayback" controls></audio>
+
+    </div>
+
+  </div>
+
+</section>
+
+</div>
+
+
+<script>
+
+/* =========================================================
+   UTILIDADES
+========================================================= */
+
+const $ = id => document.getElementById(id);
+
+const SpeechRecognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+
+/* =========================================================
+   ESTADO GLOBAL
+========================================================= */
+
+let convRecognition = null;
+let callRecognition = null;
+
+let convStream = null;
+let callStream = null;
+
+let convRecorder = null;
+let callRecorder = null;
+
+let convChunks = [];
+let callChunks = [];
+
+let convRunning = false;
+let callRunning = false;
+
+let convRecognitionStarting = false;
+let callRecognitionStarting = false;
+
+let silenceTimer = null;
+let silenceInterval = null;
+let silenceStart = null;
+
+let finalConversationText = "";
+let lastTranslation = "";
+
+let callFinalText = "";
+
+let callAudioUrl = null;
+
+
+/*
+  IMPORTANTE:
+
+  Esta variable indica que ya hemos solicitado el micrófono
+  durante esta sesión de la página.
+
+  Así evitamos llamar continuamente a getUserMedia().
+*/
+let microphoneGranted = false;
+
+
+/* =========================================================
+   COMPATIBILIDAD
+========================================================= */
+
+function ensureSpeech(){
+
+  if(!SpeechRecognition){
+
+    alert(
+      "Este navegador no ofrece SpeechRecognition. " +
+      "Utiliza Google Chrome o Microsoft Edge."
+    );
+
+    return false;
+  }
+
+  if(!navigator.mediaDevices ||
+     !navigator.mediaDevices.getUserMedia){
+
+    alert(
+      "Este navegador no permite acceder al micrófono desde esta página."
+    );
+
+    return false;
+  }
+
+  return true;
+}
+
+
+/* =========================================================
+   PERMISO DEL MICRÓFONO
+========================================================= */
+
+async function requestMicrophone(){
+
+  /*
+    Si ya tenemos un stream activo,
+    no volvemos a pedir permiso.
+  */
+
+  if(convStream && convStream.active){
+    microphoneGranted = true;
+    return convStream;
+  }
+
+  if(callStream && callStream.active){
+    microphoneGranted = true;
+    return callStream;
+  }
+
+
+  /*
+    SOLO AQUÍ se solicita getUserMedia().
+  */
+
+  try{
+
+    const stream =
+      await navigator.mediaDevices.getUserMedia({
+        audio:true
+      });
+
+    microphoneGranted = true;
+
+    return stream;
+
+  }catch(error){
+
+    microphoneGranted = false;
+
+    console.error("Error de micrófono:",error);
+
+    if(error.name === "NotAllowedError"){
+
+      alert(
+        "El acceso al micrófono ha sido bloqueado.\n\n" +
+        "Comprueba el permiso del micrófono en Chrome/Edge."
+      );
+
+    }else{
+
+      alert(
+        "No se pudo acceder al micrófono:\n\n" +
+        error.message
+      );
+    }
+
+    throw error;
+  }
+}
+
+
+/* =========================================================
+   ESCAPAR HTML
+========================================================= */
+
+function escapeHtml(s){
+
+  return String(s).replace(
+    /[&<>"']/g,
+    c => ({
+      '&':'&amp;',
+      '<':'&lt;',
+      '>':'&gt;',
+      '"':'&quot;',
+      "'":'&#039;'
+    }[c])
+  );
+}
+
+
+/* =========================================================
+   TRADUCCIÓN
+========================================================= */
+
+async function translateText(text,target){
+
+  const q = text.trim();
+
+  if(!q){
+    return "";
+  }
+
+  const url =
+    "https://translate.googleapis.com/translate_a/single" +
+    "?client=gtx" +
+    "&sl=auto" +
+    "&tl=" + encodeURIComponent(target) +
+    "&dt=t" +
+    "&q=" + encodeURIComponent(q);
+
+  const response = await fetch(url);
+
+  if(!response.ok){
+    throw new Error("No se pudo traducir.");
+  }
+
+  const data = await response.json();
+
+  return (data[0] || [])
+    .map(x => x[0] || "")
+    .join("");
+}
+
+
+/* =========================================================
+   VOZ
+========================================================= */
+
+function speak(text,lang){
+
+  if(!text){
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  const utterance =
+    new SpeechSynthesisUtterance(text);
+
+  utterance.lang = lang;
+  utterance.rate = 0.92;
+  utterance.pitch = 1;
+
+  speechSynthesis.speak(utterance);
+}
+
+
+/* =========================================================
+   SILENCIO
+========================================================= */
+
+function startSilenceWatch(){
+
+  clearTimeout(silenceTimer);
+  clearInterval(silenceInterval);
+
+  silenceStart = Date.now();
+
+  $("silence").textContent = "0.0 s";
+
+  silenceInterval = setInterval(() => {
+
+    if(!silenceStart){
+      return;
+    }
+
+    const elapsed =
+      (Date.now() - silenceStart) / 1000;
+
+    $("silence").textContent =
+      elapsed.toFixed(1) + " s";
+
+  },100);
+
+
+  /*
+    5 SEGUNDOS DE SILENCIO
+  */
+
+  silenceTimer = setTimeout(async () => {
+
+    clearInterval(silenceInterval);
+
+    if(finalConversationText.trim()){
+
+      await processConversationSegment();
+    }
+
+  },5000);
+}
+
+
+function resetSilence(){
+
+  clearTimeout(silenceTimer);
+  clearInterval(silenceInterval);
+
+  silenceTimer = null;
+  silenceInterval = null;
+  silenceStart = null;
+
+  $("silence").textContent = "0.0 s";
+}
+
+
+/* =========================================================
+   PROCESAR TRADUCCIÓN
+========================================================= */
+
+async function processConversationSegment(){
+
+  const text =
+    finalConversationText.trim();
+
+  if(!text){
+    return;
+  }
+
+  /*
+    Guardamos el texto y lo vaciamos inmediatamente.
+    Esto evita procesarlo dos veces.
+  */
+
+  finalConversationText = "";
+
+  $("convStatus").textContent =
+    "Traduciendo...";
+
+  try{
+
+    const direction =
+      $("direction").value;
+
+    const target =
+      direction === "ar-es"
+        ? "es"
+        : "ar";
+
+    const translated =
+      await translateText(text,target);
+
+    lastTranslation = translated;
+
+    $("translation").textContent =
+      translated || "Sin traducción";
+
+    $("speakLast").disabled =
+      !translated;
+
+    speak(
+      translated,
+      target === "es"
+        ? "es-ES"
+        : "ar-SA"
+    );
+
+
+    /*
+      Añadir historial
+    */
+
+    const row =
+      document.createElement("div");
+
+    row.className = "entry";
+
+    row.innerHTML = `
+      <time>
+        ${new Date().toLocaleTimeString()}
+      </time>
+
+      <div class="ar">
+        ${escapeHtml(text)}
+      </div>
+
+      <div class="es">
+        → ${escapeHtml(translated)}
+      </div>
+    `;
+
+    $("conversationHistory")
+      .prepend(row);
+
+    $("liveText").value = "";
+
+    $("convStatus").textContent =
+      "Escuchando...";
+
+    resetSilence();
+
+  }catch(error){
+
+    console.error(error);
+
+    $("translation").textContent =
+      "Error de traducción: " +
+      error.message;
+
+    $("convStatus").textContent =
+      "Error de traducción";
+
+  }
+}
+
+
+/* =========================================================
+   CREAR RECONOCIMIENTO DE CONVERSACIÓN
+========================================================= */
+
+function createConversationRecognition(){
+
+  /*
+    Si ya existe, NO CREAR OTRO.
+  */
+
+  if(convRecognition){
+    return;
+  }
+
+  convRecognition =
+    new SpeechRecognition();
+
+  convRecognition.continuous = true;
+  convRecognition.interimResults = true;
+  convRecognition.maxAlternatives = 1;
+
+  convRecognition.lang =
+    $("direction").value === "ar-es"
+      ? "ar-SA"
+      : "es-ES";
+
+
+  /* -------------------------
+     START
+  ------------------------- */
+
+  convRecognition.onstart = () => {
+
+    convRecognitionStarting = false;
+
+    if(!convRunning){
+      return;
+    }
+
+    $("convStatus").textContent =
+      "Escuchando...";
+
+    $("convDot").className =
+      "dot live";
+  };
+
+
+  /* -------------------------
+     RESULT
+  ------------------------- */
+
+  convRecognition.onresult = event => {
+
+    if(!convRunning){
+      return;
+    }
+
+    let interim = "";
+
+    for(
+      let i = event.resultIndex;
+      i < event.results.length;
+      i++
+    ){
+
+      const result =
+        event.results[i];
+
+      const text =
+        result[0].transcript;
+
+      if(result.isFinal){
+
+        finalConversationText +=
+          text + " ";
+
+      }else{
+
+        interim += text;
+      }
+    }
+
+
+    const visibleText =
+      (
+        finalConversationText +
+        interim
+      ).trim();
+
+    $("liveText").value =
+      visibleText;
+
+
+    /*
+      Reiniciamos el contador de silencio
+      cada vez que recibimos voz.
+    */
+
+    if(visibleText){
+
+      startSilenceWatch();
+    }
+  };
+
+
+  /* -------------------------
+     ERROR
+  ------------------------- */
+
+  convRecognition.onerror = event => {
+
+    console.warn(
+      "SpeechRecognition conversation error:",
+      event.error
+    );
+
+    /*
+      Estos errores NO deben provocar
+      infinitos intentos.
+    */
+
+    if(
+      event.error === "not-allowed" ||
+      event.error === "service-not-allowed"
+    ){
+
+      $("convStatus").textContent =
+        "Permiso de micrófono rechazado";
+
+      convRunning = false;
+
+      $("startConv").disabled = false;
+      $("stopConv").disabled = true;
+
+      $("convDot").className =
+        "dot";
+
+      return;
+    }
+
+    if(event.error === "aborted"){
+      return;
+    }
+
+    $("convStatus").textContent =
+      "Reconocimiento: " +
+      event.error;
+  };
+
+
+  /* -------------------------
+     END
+  ------------------------- */
+
+  convRecognition.onend = () => {
+
+    convRecognitionStarting = false;
+
+    /*
+      AQUÍ ESTÁ UNA DE LAS CORRECCIONES
+      MÁS IMPORTANTES.
+
+      Si seguimos en conversación,
+      reiniciamos el reconocimiento UNA SOLA VEZ.
+
+      Pero NO volvemos a llamar
+      getUserMedia().
+    */
+
+    if(
+      convRunning &&
+      !convRecognitionStarting
+    ){
+
+      setTimeout(() => {
+
+        if(
+          !convRunning ||
+          convRecognitionStarting
+        ){
+          return;
+        }
+
+        try{
+
+          convRecognitionStarting = true;
+
+          convRecognition.start();
+
+        }catch(error){
+
+          convRecognitionStarting = false;
+
+          console.warn(
+            "No se pudo reiniciar SpeechRecognition:",
+            error
+          );
+
+        }
+
+      },300);
+    }
+  };
+}
+
+
+/* =========================================================
+   INICIAR RECONOCIMIENTO
+========================================================= */
+
+function startConversationRecognition(){
+
+  if(!convRecognition){
+    createConversationRecognition();
+  }
+
+  if(convRecognitionStarting){
+    return;
+  }
+
+  try{
+
+    convRecognitionStarting = true;
+
+    convRecognition.start();
+
+  }catch(error){
+
+    convRecognitionStarting = false;
+
+    /*
+      InvalidStateError significa normalmente
+      que ya estaba iniciado.
+    */
+
+    if(error.name !== "InvalidStateError"){
+
+      console.warn(
+        "Error iniciando reconocimiento:",
+        error
+      );
+    }
+  }
+}
+
+
+/* =========================================================
+   INICIAR CONVERSACIÓN
+========================================================= */
+
+async function startConversation(){
+
+  if(!ensureSpeech()){
+    return;
+  }
+
+  if(convRunning){
+    return;
+  }
+
+  try{
+
+    /*
+      PEDIMOS EL MICRÓFONO UNA SOLA VEZ.
+    */
+
+    if(!convStream){
+
+      convStream =
+        await requestMicrophone();
+    }
+
+
+    /*
+      Grabación opcional de la conversación.
+    */
+
+    convChunks = [];
+
+    if(typeof MediaRecorder !== "undefined"){
+
+      convRecorder =
+        new MediaRecorder(convStream);
+
+      convRecorder.ondataavailable =
+        event => {
+
+          if(event.data.size){
+
+            convChunks.push(
+              event.data
+            );
+          }
+        };
+
+      convRecorder.start(1000);
+    }
+
+
+    finalConversationText = "";
+
+    $("liveText").value = "";
+
+    $("translation").textContent =
+      "La traducción aparecerá aquí después de 5 segundos consecutivos de silencio.";
+
+    createConversationRecognition();
+
+    convRunning = true;
+
+    $("startConv").disabled = true;
+    $("stopConv").disabled = false;
+    $("direction").disabled = true;
+
+    $("convStatus").textContent =
+      "Iniciando micrófono...";
+
+    /*
+      SpeechRecognition se inicia,
+      pero NO se solicita otro getUserMedia().
+    */
+
+    startConversationRecognition();
+
+  }catch(error){
+
+    console.error(error);
+
+    convRunning = false;
+
+    $("startConv").disabled = false;
+    $("stopConv").disabled = true;
+    $("direction").disabled = false;
+  }
+}
+
+
+/* =========================================================
+   DETENER CONVERSACIÓN
+========================================================= */
+
+function stopConversation(){
+
+  convRunning = false;
+
+  resetSilence();
+
+  /*
+    Primero detenemos reconocimiento.
+  */
+
+  if(convRecognition){
+
+    try{
+      convRecognition.abort();
+    }catch(error){
+      console.warn(error);
+    }
+  }
+
+  convRecognitionStarting = false;
+
+
+  /*
+    Detener grabadora.
+  */
+
+  if(
+    convRecorder &&
+    convRecorder.state !== "inactive"
+  ){
+
+    try{
+      convRecorder.stop();
+    }catch(error){
+      console.warn(error);
+    }
+  }
+
+
+  /*
+    AQUÍ sí apagamos el micrófono.
+  */
+
+  if(convStream){
+
+    convStream
+      .getTracks()
+      .forEach(track => track.stop());
+
+    convStream = null;
+  }
+
+
+  $("startConv").disabled = false;
+  $("stopConv").disabled = true;
+  $("direction").disabled = false;
+
+  $("convDot").className =
+    "dot";
+
+  $("convStatus").textContent =
+    "Sesión detenida";
+
+  microphoneGranted = false;
+}
+
+
+/* =========================================================
+   BOTONES CONVERSACIÓN
+========================================================= */
+
+$("startConv").onclick =
+  startConversation;
+
+$("stopConv").onclick =
+  stopConversation;
+
+$("speakLast").onclick = () => {
+
+  speak(
+    lastTranslation,
+    $("direction").value === "ar-es"
+      ? "es-ES"
+      : "ar-SA"
+  );
+};
+
+
+/*
+  CAMBIAR IDIOMA
+
+  Solo cambia el idioma del reconocimiento.
+  NO solicita nuevamente el micrófono.
+*/
+
+$("direction").onchange = () => {
+
+  if(!convRecognition){
+    return;
+  }
+
+  convRecognition.lang =
+    $("direction").value === "ar-es"
+      ? "ar-SA"
+      : "es-ES";
+};
+
+
+/* =========================================================
+   RECONOCIMIENTO DE LLAMADA
+========================================================= */
+
+function createCallRecognition(){
+
+  if(callRecognition){
+    return;
+  }
+
+  callRecognition =
+    new SpeechRecognition();
+
+  callRecognition.continuous = true;
+  callRecognition.interimResults = true;
+  callRecognition.maxAlternatives = 1;
+  callRecognition.lang = "ar-SA";
+
+
+  callRecognition.onstart = () => {
+
+    callRecognitionStarting = false;
+
+    if(!callRunning){
+      return;
+    }
+
+    $("callStatus").textContent =
+      "Grabando y transcribiendo...";
+
+    $("callDot").className =
+      "dot rec";
+  };
+
+
+  callRecognition.onresult = event => {
+
+    if(!callRunning){
+      return;
+    }
+
+    let interim = "";
+
+    for(
+      let i = event.resultIndex;
+      i < event.results.length;
+      i++
+    ){
+
+      const result =
+        event.results[i];
+
+      const text =
+        result[0].transcript;
+
+      if(result.isFinal){
+
+        callFinalText +=
+          text + " ";
+
+      }else{
+
+        interim += text;
+      }
+    }
+
+    $("callTranscript").textContent =
+      (
+        callFinalText +
+        interim
+      ).trim();
+
+    $("callTranscript").scrollTop =
+      $("callTranscript").scrollHeight;
+  };
+
+
+  callRecognition.onerror = event => {
+
+    console.warn(
+      "Error llamada:",
+      event.error
+    );
+
+    if(
+      event.error === "not-allowed" ||
+      event.error === "service-not-allowed"
+    ){
+
+      $("callStatus").textContent =
+        "Permiso de micrófono rechazado";
+
+      callRunning = false;
+
+      $("startCall").disabled = false;
+      $("stopCall").disabled = true;
+
+      $("callDot").className =
+        "dot";
+    }
+  };
+
+
+  callRecognition.onend = () => {
+
+    callRecognitionStarting = false;
+
+    if(
+      callRunning &&
+      !callRecognitionStarting
+    ){
+
+      setTimeout(() => {
+
+        if(
+          !callRunning ||
+          callRecognitionStarting
+        ){
+          return;
+        }
+
+        try{
+
+          callRecognitionStarting = true;
+
+          callRecognition.start();
+
+        }catch(error){
+
+          callRecognitionStarting = false;
+
+          console.warn(
+            "No se pudo reiniciar reconocimiento de llamada:",
+            error
+          );
+        }
+
+      },300);
+    }
+  };
+}
+
+
+/* =========================================================
+   INICIAR RECONOCIMIENTO LLAMADA
+========================================================= */
+
+function startCallRecognition(){
+
+  if(!callRecognition){
+    createCallRecognition();
+  }
+
+  if(callRecognitionStarting){
+    return;
+  }
+
+  try{
+
+    callRecognitionStarting = true;
+
+    callRecognition.start();
+
+  }catch(error){
+
+    callRecognitionStarting = false;
+
+    if(error.name !== "InvalidStateError"){
+
+      console.warn(
+        "Error iniciando reconocimiento:",
+        error
+      );
+    }
+  }
+}
+
+
+/* =========================================================
+   INICIAR LLAMADA
+========================================================= */
+
+async function startCall(){
+
+  if(!ensureSpeech()){
+    return;
+  }
+
+  if(callRunning){
+    return;
+  }
+
+  try{
+
+    /*
+      Una única solicitud al micrófono.
+    */
+
+    callStream =
+      await requestMicrophone();
+
+
+    callChunks = [];
+    callFinalText = "";
+
+    $("callTranscript").textContent = "";
+
+
+    /*
+      GRABADORA
+    */
+
+    if(typeof MediaRecorder === "undefined"){
+
+      throw new Error(
+        "Este navegador no permite grabar audio."
+      );
+    }
+
+    callRecorder =
+      new MediaRecorder(callStream);
+
+
+    callRecorder.ondataavailable =
+      event => {
+
+        if(event.data.size){
+
+          callChunks.push(
+            event.data
+          );
+        }
+      };
+
+
+    callRecorder.onstop = () => {
+
+      const mimeType =
+        callRecorder.mimeType ||
+        "audio/webm";
+
+      const blob =
+        new Blob(
+          callChunks,
+          {type:mimeType}
+        );
+
+      callAudioUrl =
+        URL.createObjectURL(blob);
+
+      $("audioPlayback").src =
+        callAudioUrl;
+
+      $("audioCard").hidden =
+        false;
+
+      $("downloadAudio").disabled =
+        false;
+
+      $("downloadText").disabled =
+        false;
+    };
+
+
+    callRecorder.start(1000);
+
+
+    /*
+      Reconocimiento.
+    */
+
+    createCallRecognition();
+
+    callRunning = true;
+
+    $("startCall").disabled = true;
+    $("stopCall").disabled = false;
+
+    $("callStatus").textContent =
+      "Iniciando...";
+
+
+    startCallRecognition();
+
+  }catch(error){
+
+    console.error(error);
+
+    alert(
+      "No se pudo iniciar la grabación:\n\n" +
+      error.message
+    );
+
+    callRunning = false;
+  }
+}
+
+
+/* =========================================================
+   DETENER LLAMADA
+========================================================= */
+
+function stopCall(){
+
+  callRunning = false;
+
+  /*
+    Detener reconocimiento.
+  */
+
+  if(callRecognition){
+
+    try{
+      callRecognition.abort();
+    }catch(error){
+      console.warn(error);
+    }
+  }
+
+  callRecognitionStarting = false;
+
+
+  /*
+    Detener grabación.
+  */
+
+  if(
+    callRecorder &&
+    callRecorder.state !== "inactive"
+  ){
+
+    try{
+      callRecorder.stop();
+    }catch(error){
+      console.warn(error);
+    }
+  }
+
+
+  /*
+    Cerrar micrófono.
+  */
+
+  if(callStream){
+
+    callStream
+      .getTracks()
+      .forEach(track => track.stop());
+
+    callStream = null;
+  }
+
+
+  $("startCall").disabled = false;
+  $("stopCall").disabled = true;
+
+  $("callDot").className =
+    "dot";
+
+  $("callStatus").textContent =
+    "Grabación finalizada";
+
+  microphoneGranted = false;
+}
+
+
+/* =========================================================
+   BOTONES LLAMADA
+========================================================= */
+
+$("startCall").onclick =
+  startCall;
+
+$("stopCall").onclick =
+  stopCall;
+
+
+/* =========================================================
+   DESCARGAR AUDIO
+========================================================= */
+
+$("downloadAudio").onclick = () => {
+
+  if(!callAudioUrl){
+    return;
+  }
+
+  const a =
+    document.createElement("a");
+
+  a.href = callAudioUrl;
+
+  a.download =
+    "llamada_" +
+    new Date()
+      .toISOString()
+      .replace(/[:.]/g,"-") +
+    ".webm";
+
+  document.body.appendChild(a);
+
+  a.click();
+
+  a.remove();
+};
+
+
+/* =========================================================
+   DESCARGAR TRANSCRIPCIÓN
+========================================================= */
+
+$("downloadText").onclick = () => {
+
+  const text =
+    $("callTranscript").textContent;
+
+  const blob =
+    new Blob(
+      [text],
+      {
+        type:
+          "text/plain;charset=utf-8"
+      }
+    );
+
+  const url =
+    URL.createObjectURL(blob);
+
+  const a =
+    document.createElement("a");
+
+  a.href = url;
+
+  a.download =
+    "transcripcion_" +
+    new Date()
+      .toISOString()
+      .replace(/[:.]/g,"-") +
+    ".txt";
+
+  document.body.appendChild(a);
+
+  a.click();
+
+  a.remove();
+
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+  },1000);
+};
+
+
+/* =========================================================
+   LIMPIAR LLAMADA
+========================================================= */
+
+$("clearCall").onclick = () => {
+
+  if(callRunning){
+    stopCall();
+  }
+
+  callFinalText = "";
+
+  $("callTranscript").textContent = "";
+
+  $("audioCard").hidden = true;
+
+  $("downloadAudio").disabled = true;
+  $("downloadText").disabled = true;
+
+  if(callAudioUrl){
+
+    URL.revokeObjectURL(
+      callAudioUrl
+    );
+
+    callAudioUrl = null;
+  }
+
+  $("audioPlayback").removeAttribute("src");
+
+  $("callStatus").textContent =
+    "Preparado";
+};
+
+
+/* =========================================================
+   GUARDAR CONVERSACIÓN
+========================================================= */
+
+$("saveConv").onclick = () => {
+
+  const rows =
+    [
+      ...$("conversationHistory")
+        .querySelectorAll(".entry")
+    ]
+    .map(x => x.innerText)
+    .join("\n\n");
+
+  if(!rows){
+
+    alert(
+      "No hay conversación guardada."
+    );
+
+    return;
+  }
+
+  const blob =
+    new Blob(
+      [rows],
+      {
+        type:
+          "text/plain;charset=utf-8"
+      }
+    );
+
+  const url =
+    URL.createObjectURL(blob);
+
+  const a =
+    document.createElement("a");
+
+  a.href = url;
+
+  a.download =
+    "conversacion_arabe_espanol.txt";
+
+  document.body.appendChild(a);
+
+  a.click();
+
+  a.remove();
+
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+  },1000);
+};
+
+
+/* =========================================================
+   TABS
+========================================================= */
+
+document
+  .querySelectorAll(".tab")
+  .forEach(button => {
+
+    button.onclick = () => {
+
+      document
+        .querySelectorAll(".tab")
+        .forEach(x =>
+          x.classList.remove("active")
+        );
+
+      document
+        .querySelectorAll(".panel")
+        .forEach(x =>
+          x.classList.remove("active")
+        );
+
+      button.classList.add("active");
+
+      $(button.dataset.tab)
+        .classList.add("active");
+    };
+
+  });
+
+
+/* =========================================================
+   COMPROBACIÓN INICIAL
+========================================================= */
+
+if(!SpeechRecognition){
+
+  $("convStatus").textContent =
+    "SpeechRecognition no disponible";
+
+  $("callStatus").textContent =
+    "SpeechRecognition no disponible";
+}
+
+
+/* =========================================================
+   PERMISOS DEL NAVEGADOR
+========================================================= */
+
+async function checkMicrophonePermission(){
+
+  /*
+    Algunos navegadores permiten consultar
+    el estado del permiso.
+
+    IMPORTANTE:
+    no llamamos a getUserMedia aquí.
+
+    Por tanto esta comprobación NO provoca
+    ningún popup.
+  */
+
+  if(!navigator.permissions){
+    return;
+  }
+
+  try{
+
+    const permission =
+      await navigator.permissions.query({
+        name:"microphone"
+      });
+
+    if(permission.state === "granted"){
+
+      $("permissionBox")
+        .classList.remove("show");
+
+    }else{
+
+      $("permissionBox")
+        .classList.add("show");
+    }
+
+    permission.onchange = () => {
+
+      if(permission.state === "granted"){
+
+        $("permissionBox")
+          .classList.remove("show");
+
+      }else{
+
+        $("permissionBox")
+          .classList.add("show");
+      }
+    };
+
+  }catch(error){
+
+    /*
+      Firefox y algunos entornos
+      pueden no permitir consultar
+      microphone mediante Permissions API.
+
+      No hacemos nada.
+    */
+  }
+}
+
+
+checkMicrophonePermission();
+
+
+/* =========================================================
+   LIMPIEZA AL CERRAR LA PÁGINA
+========================================================= */
+
+window.addEventListener(
+  "beforeunload",
+  () => {
+
+    convRunning = false;
+    callRunning = false;
+
+    try{
+      convRecognition?.abort();
+    }catch(_){}
+
+    try{
+      callRecognition?.abort();
+    }catch(_){}
+
+    try{
+      convRecorder?.stop();
+    }catch(_){}
+
+    try{
+      callRecorder?.stop();
+    }catch(_){}
+
+    convStream
+      ?.getTracks()
+      .forEach(track => track.stop());
+
+    callStream
+      ?.getTracks()
+      .forEach(track => track.stop());
+
+    speechSynthesis.cancel();
+  }
+);
+
+</script>
+
+</body>
+</html>

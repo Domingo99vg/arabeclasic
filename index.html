@@ -391,6 +391,102 @@ function resetSilence(){
 
 
 /* =========================================================
+   LIMPIEZA DE TRANSCRIPCIÓN
+   SpeechRecognition en móvil puede devolver palabras repetidas
+   ("vale vale vale", "a a a", etc.) cuando encadena resultados.
+========================================================= */
+
+function normalizeSpeechText(text){
+  let t=String(text||"")
+    .replace(/\s+/g," ")
+    .trim();
+
+  if(!t)return "";
+
+  // Elimina repeticiones consecutivas de una palabra.
+  // "vale vale vale tiene" -> "vale tiene"
+  const words=t.split(" ");
+  const out=[];
+
+  for(const word of words){
+    const clean=word
+      .replace(/^[¿¡"'“”‘’.,;:!?]+|[¿¡"'“”‘’.,;:!?]+$/g,"");
+
+    const prev=out.length
+      ? out[out.length-1].replace(/^[¿¡"'“”‘’.,;:!?]+|[¿¡"'“”‘’.,;:!?]+$/g,"")
+      : "";
+
+    if(clean && prev && clean.toLocaleLowerCase()===prev.toLocaleLowerCase()){
+      continue;
+    }
+    out.push(word);
+  }
+
+  t=out.join(" ");
+
+  // También limpia repeticiones de 2-3 palabras que algunos motores
+  // producen al solapar resultados: "tiene derecho tiene derecho".
+  const ws=t.split(" ");
+  let changed=true;
+
+  while(changed && ws.length>3){
+    changed=false;
+
+    for(let n=3;n>=2;n--){
+      for(let i=0;i+n*2<=ws.length;i++){
+        const a=ws.slice(i,i+n).join(" ").toLocaleLowerCase();
+        const b=ws.slice(i+n,i+n*2).join(" ").toLocaleLowerCase();
+
+        if(a===b){
+          ws.splice(i+n,n);
+          changed=true;
+          break;
+        }
+      }
+      if(changed)break;
+    }
+  }
+
+  return ws.join(" ").replace(/\s+([,.!?;:])/g,"$1").trim();
+}
+
+function appendSpeechText(existing, incoming){
+  const a=normalizeSpeechText(existing);
+  const b=normalizeSpeechText(incoming);
+
+  if(!a)return b;
+  if(!b)return a;
+
+  // Si el nuevo resultado ya contiene el final anterior,
+  // no lo volvemos a añadir.
+  const al=a.toLocaleLowerCase();
+  const bl=b.toLocaleLowerCase();
+
+  if(bl===al)return a;
+  if(bl.startsWith(al+" "))return b;
+  if(al.endsWith(" "+bl) || al===bl)return a;
+
+  // Evita solapamientos entre el final de A y el principio de B.
+  const aw=a.split(" ");
+  const bw=b.split(" ");
+
+  const max=Math.min(aw.length,bw.length,12);
+
+  for(let n=max;n>=1;n--){
+    const tail=aw.slice(-n).join(" ").toLocaleLowerCase();
+    const head=bw.slice(0,n).join(" ").toLocaleLowerCase();
+
+    if(tail===head){
+      return normalizeSpeechText(
+        aw.concat(bw.slice(n)).join(" ")
+      );
+    }
+  }
+
+  return normalizeSpeechText(a+" "+b);
+}
+
+/* =========================================================
    PROCESAR TRADUCCIÓN
 ========================================================= */
 
@@ -398,7 +494,7 @@ async function processConversationSegment(){
 
   if(processingConversationSegment)return;
 
-  const text=finalConversationText.trim();
+  const text=normalizeSpeechText(finalConversationText);
 
   if(!text)return;
 
@@ -561,11 +657,12 @@ function createConversationRecognition(){
 
       if(result.isFinal){
 
-        finalConversationText+=text+" ";
+        finalConversationText=
+          appendSpeechText(finalConversationText,text);
 
       }else{
 
-        interim+=text;
+        interim=appendSpeechText(interim,text);
       }
     }
 
@@ -1033,12 +1130,12 @@ function createCallRecognition(){
 
       if(result.isFinal){
 
-        const finalText=text.trim();
+        const finalText=normalizeSpeechText(text);
 
         if(finalText){
 
-          callFinalText+=
-            finalText+" ";
+          callFinalText=
+            appendSpeechText(callFinalText,finalText);
 
           const rows=
             appendCallMessage(
@@ -1056,7 +1153,7 @@ function createCallRecognition(){
 
       }else{
 
-        interim+=text;
+        interim=appendSpeechText(interim,text);
       }
     }
 
